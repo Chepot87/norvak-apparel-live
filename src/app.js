@@ -10,7 +10,7 @@ document.querySelector('.skip').addEventListener('click', event => {
 const copy = {
   en: {
     notice: 'FICTIONAL STOREFRONT · NO REAL PURCHASES', home: 'Home', shop: 'Shop', collection: 'The collection', about: 'About', bag: 'Bag', menu: 'Menu', close: 'Close', skip: 'Skip to content',
-    permanent: 'Permanent collection', heroText: 'Six pieces. One collection.', shopCore: 'Shop CORE 001', explore: 'Explore the collection', allPieces: 'All six pieces', viewAll: 'View all pieces',
+    permanent: 'Permanent collection', heroText: 'Six pieces. One collection.', shopCore: 'Shop CORE 001', explore: 'Explore the collection', allPieces: 'The collection', viewAll: 'Shop collection',
     everyday: 'Permanent collection', collectionCopy: 'A permanent collection of six essentials. Clean silhouettes and a shared palette.',
     steelStitch: 'The Steel Stitch', steelStitchCopy: 'The signature design detail of CORE 001: one 12 mm steel-blue stitch per piece. Small details may not be visible in AI-generated images.', attribution: 'A portfolio project by Norvak Web.',
     collectionTitle: 'The collection.', editorialCopy: 'From the box tee to the shell jacket. Explore the shapes that make up CORE 001.', viewCollection: 'Discover CORE 001',
@@ -24,7 +24,7 @@ const copy = {
   },
   es: {
     notice: 'TIENDA FICTICIA · SIN COMPRAS REALES', home: 'Inicio', shop: 'Tienda', collection: 'La colección', about: 'Acerca de', bag: 'Bolsa', menu: 'Menú', close: 'Cerrar', skip: 'Saltar al contenido',
-    permanent: 'Colección permanente', heroText: 'Seis piezas. Una colección.', shopCore: 'Ver CORE 001', explore: 'Explora la colección', allPieces: 'Las seis piezas', viewAll: 'Ver todas las piezas',
+    permanent: 'Colección permanente', heroText: 'Seis piezas. Una colección.', shopCore: 'Ver CORE 001', explore: 'Explora la colección', allPieces: 'La colección', viewAll: 'Ver colección',
     everyday: 'Colección permanente', collectionCopy: 'Una colección permanente de seis esenciales. Siluetas sencillas y una paleta compartida.',
     steelStitch: 'The Steel Stitch', steelStitchCopy: 'El detalle distintivo del diseño de CORE 001: una costura azul acero de 12 mm por pieza. Los detalles pequeños pueden no apreciarse en las imágenes generadas con IA.', attribution: 'Un proyecto de portafolio de Norvak Web.',
     collectionTitle: 'La colección.', editorialCopy: 'De la camiseta boxy a la chaqueta shell. Explora las siluetas de CORE 001.', viewCollection: 'Descubre CORE 001',
@@ -186,12 +186,13 @@ function shop(params) {
 function productPage(p) {
   if (!p) return notFound();
   if (!p.colors.includes(selectedColor)) selectedColor = 'Obsidian';
-  shell(`<div class="pdp"><nav class="breadcrumbs" aria-label="${lang === 'es' ? 'Ruta de navegación' : 'Breadcrumb'}"><a href="#/shop">CORE 001</a><span aria-hidden="true">/</span><span>${p.id}</span></nav><div class="pdp-grid"><div><div class="pdp-photo" id="product-photo">${picture(p,selectedColor,true)}</div><p class="photo-caption" id="photo-caption">${photoCaption(p, selectedColor)}</p><button id="reference-photo" class="text-link" ${imageStem(p, selectedColor) ? 'hidden' : ''}>${t('reference')}</button></div>
+  shell(`<div class="pdp"><nav class="breadcrumbs" aria-label="${lang === 'es' ? 'Ruta de navegación' : 'Breadcrumb'}"><a href="#/shop">CORE 001</a><span aria-hidden="true">/</span><span>${p.id}</span></nav><div class="pdp-grid"><div class="pdp-media"><div class="pdp-photo" id="product-photo">${picture(p,selectedColor,true)}</div><p class="photo-caption" id="photo-caption">${photoCaption(p, selectedColor)}</p><button id="reference-photo" class="text-link" ${imageStem(p, selectedColor) ? 'hidden' : ''}>${t('reference')}</button></div>
       <div class="pdp-info"><span class="eyebrow">CORE 001 / ${p.id}</span><h1>${esc(name(p))}</h1>${lang === 'es' ? `<p class="original-name" lang="en">${esc(p.name.en)}</p>` : ''}<p class="price">${money(p.price)}</p><p class="price-note">${t('fictional')}</p><p class="description">${esc(p.description[lang])}</p>
-      <form id="add-to-bag"><fieldset class="variant-group"><legend>${t('color')}: <span id="color-name">${selectedColor}</span></legend><div class="swatches">${p.colors.map(c => `<label class="variant"><input type="radio" name="color" value="${c}" ${c === selectedColor ? 'checked' : ''} required><span><i class="dot" style="--swatch:${colorHex[c]}" aria-hidden="true"></i>${c}</span></label>`).join('')}</div><p class="small-note">${t('noRecolor')}</p></fieldset>
+      <form id="add-to-bag"><fieldset class="variant-group" id="color-selector"><legend>${t('color')}: <span id="color-name">${selectedColor}</span></legend><div class="swatches">${p.colors.map(c => `<label class="variant"><input type="radio" name="color" form="add-to-bag" value="${c}" ${c === selectedColor ? 'checked' : ''} required><span><i class="dot" style="--swatch:${colorHex[c]}" aria-hidden="true"></i>${c}</span></label>`).join('')}</div><p class="small-note">${t('noRecolor')}</p></fieldset>
       <fieldset class="variant-group"><legend>${t('size')} · ${p.id === '006' ? t('oneSize') : 'Unisex'}</legend><div class="sizes">${p.sizes.map(s => `<label class="variant"><input type="radio" name="size" value="${s}" ${(s === selectedSize || p.sizes.length === 1) ? 'checked' : ''} required><span>${sizeLabel(s)}</span></label>`).join('')}</div></fieldset><button type="submit" class="button full">${t('add')} · ${money(p.price)}</button><div class="status-message" id="add-status" role="status"></div><p class="small-note">${t('noShipping')}</p></form>
       <details open><summary>${t('details')}</summary><ul>${p.details[lang].map(d=>`<li>${esc(d)}</li>`).join('')}<li>${t('steelStitch')}: ${t('steelStitchCopy')}</li></ul></details><details><summary>${t('sizeGuide')}</summary><p>${p.id === '006' ? t('capInfo') : t('sizeInfo')}</p></details><details><summary>${t('demoDetails')}</summary><p>${t('disclosure')}</p></details></div></div></div>
       <section class="section related"><div class="section-head"><h2>${t('otherPieces')}</h2></div><div class="grid">${products.filter(other=>other.id !== p.id).slice(0,3).map(card).join('')}</div></section>`, 'shop');
+  positionColorSelector();
   const setColor = color => {
     selectedColor = color;
     document.querySelector('#product-photo').innerHTML = picture(p,color,true);
@@ -220,6 +221,19 @@ function productPage(p) {
   });
   document.title = `${p.id} ${name(p)} — Norvak Apparel`;
 }
+
+function positionColorSelector() {
+  const group = document.querySelector("#color-selector");
+  const media = document.querySelector(".pdp-media");
+  const form = document.querySelector("#add-to-bag");
+  if (!group || !media || !form) return;
+  if (matchMedia("(max-width: 650px)").matches) {
+    if (group.parentElement !== media) media.append(group);
+  } else if (group.parentElement !== form) {
+    form.prepend(group);
+  }
+}
+matchMedia("(max-width: 650px)").addEventListener("change", positionColorSelector);
 
 function emptyBag() { return `<div class="empty"><h2>${t('emptyBag')}</h2><p>${t('emptyCopy')}</p><a class="button" href="#/shop">${t('shopCore')}</a></div>`; }
 function summary(total, action, href = null) {
